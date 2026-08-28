@@ -1,0 +1,634 @@
+---
+title: "Grounding health impact assessment on open science"
+subtitle: "A practical guide for sharing and exploiting exposure-response functions using R"
+author: "Pierre Masselot"
+format:
+  revealjs:
+    theme: files/lshtm.scss
+    width: 1600
+    height: 900
+    logo: files/LSHTM_Logo_Black.png
+    slide-number: true
+    embed-resources: true
+    title-slide-attributes:
+      data-background-image: files/Chariot_black.png
+      data-background-size: contain
+      data-background-opacity: "0.1"
+    mermaid-format: png
+bibliography: files/bibliography.bib
+csl: files/nature.csl
+---
+
+## Our health impact assessment of temperature-related mortality
+
+In 2023 we published a health impact assessment of temperature-related mortality in European cities @MasselotEtAl2023ExcessMortalityAttributed
+
+![](images/lancet2023_maps.png){fig-align="center"}
+
+
+## Estimation of ERF
+
+This involved estimating many exposure-response functions:
+
+:::: {.columns}
+
+::: {.column width="30%"}
+\
+
+- 854 cities
+- 5 age groups
+:::
+
+::: {.column width="70%"}
+![](images/lancet2023_ERFs.png){height=600 fig-align="right"}
+:::
+
+::::
+
+
+
+## Hosting online
+
+- Involved a complex and long analysis
+- Decided to host these results online @MasselotGasparrini2023TemperaturerelatedMortalityExposureresponse
+
+\
+
+![](images/zenodo_header.png){fig-align="center"}
+
+
+## Sharing is caring
+
+The ERFs have been used since! @KhomenkoEtAl2025HealthBurdenInequities^,^ @RelvasEtAl2026RisingTemperaturesRising^,^ @EndrenyEtAl2025NeighborhoodscaleReductionsHeatwave
+
+![](images/endreny2025.png){.absolute top=320 left=0 height=300 width=695}
+![](images/khomenko2025.png){.absolute top=200 left=800 width=800}
+![](images/relvas2026.png){.absolute top=650 left=400 width=900}
+
+
+
+
+## It is important for health impact assessments
+
+Increasingly used tool to understand the impact of exposure/policy/intervention
+
+\
+
+1. Need reliable ERFs
+    - Not always available despite epi studies
+    - Especially outside Europe
+
+\
+
+2. Retrieving and using ERFs can be technical
+    - Especially for complex associations
+
+
+## Objectives of this workshop
+
+1. **Advocate for the open sharing of ERFs**
+    - Convincing you
+    - Technical solutions
+  
+2. **Illustrate how to use ERFs for health impact assessments**
+    - Easy framework for HIA
+    - Using our European ones as example
+
+\
+
+All material can be found on my github
+
+&#8594; [https://github.com/ehm-lab/workshop-openERF](https://github.com/ehm-lab/workshop-openERF)
+
+![](images/githubQR.png){.absolute top=520 left=1250 height=330}
+
+
+# Part 1: An oversimplified introduction to health impact assessments
+
+## Health impact assessments (HIA)
+
+Objective: quantify the health impacts of an exposure
+
+- Beyond simple associations
+- Also depends on frequency of exposure
+- And baseline levels of the outcome
+
+\
+
+Also called quantitative (comparative) risk assessment
+
+&#8594; Many types of health impact assessment
+
+
+## The components of an HIA
+
+For a given population
+
+1. Data on exposure
+    - Time series, distribution, ...
+2. **Exposure-response function (ERF)**
+    - How outcome changes with exposure
+    - *Our main topic today*
+3. Baseline health outcome levels
+4. (Optional) other population information
+    
+
+## HIA flowchart
+
+```{mermaid}
+%%| label: hia-diag
+%%| fig-width: 1600px
+%%| fig-align: center
+flowchart LR
+  A[Exposure] --> C((AF))
+  B[ERF] --> C
+  C --> D[Baseline]
+  D --> E((AN))
+  E --> F[Pop info]
+  F --> G((Summaries))
+
+```
+
+## Exposure-response functions
+
+Represents **relative risk (RR)** of health outcome
+
+&#8594; That is relative increase
+
+![](images/temp_ERF.png){.absolute top=350 left=50 height=550}
+
+![](images/PM_ERF.png){.absolute top=350 left=800 height=500}
+
+
+## Attributable Fractions
+
+**Proportion of cases attributable to exposure**
+
+$$ AF(x) = \frac{RR(x) - 1}{RR(x)} $$
+
+\
+
+### Example
+
+- $x = 30$ and we have $RR(x) = 2$ 
+- This means cases are doubled on the day compared to no exposure
+- This is $AF = 1/2$ &#8594; half of cases can be attributed to $x$
+
+
+## Attributable Number (Excess)
+
+**Number of cases attributable to exposure**
+
+$$ AN(x) = AF(x) \times d $$
+
+\
+
+$d$ can be
+
+- Actual number of deaths (if observed)
+- Derived from a baseline (if unobserved)
+
+
+## Further summaries
+
+Can be combined with other population info
+
+\
+
+- Using population 
+    - excess rates
+- Using life expectancy and age-specific AN 
+    - years of life lost
+
+## Uncertainty
+
+Usually assessed by **Monte-Carlo simulations**
+
+\
+
+::::{.columns}
+
+::: {.column width="70%"}
+1. Simulate a large number of realisation from the ERF distribution[^1]
+2. Compute health impacts for each simulated ERFs
+3. Confidence intervals are estimated by the empirical quantiles of health impacts
+:::
+
+::: {.column width="30%"}
+```{mermaid}
+flowchart TD
+  dist[ERF] --> |simulate| sim1[ERF 1]
+  dist[ERF] --> |simulate| sim2[ERF 2]
+  dist[ERF] --> |simulate| sim3[ERF 3]
+  
+  sim1 --> an1[AN 1]
+  sim2 --> an2[AN 2]
+  sim3 --> an3[AN 3]
+  
+  an1 --> ci[CI]
+  an2 --> ci[CI]
+  an3 --> ci[CI]
+
+```
+:::
+::::
+
+[^1]: More on that later
+
+
+## Aggregated uncertainty
+
+More complex when **aggregating impacts for several populations**
+
+- locations, age-groups, ...
+
+Important when several ERFs **inherit from the same model**
+
+- Typically: meta-regression
+
+\
+
+#### Simulations must occur from the common model
+
+- Otherwise risk of underestimating uncertainty
+
+::: aside
+More on that in our methodological paper @MasselotGasparrini2025ModellingExtensionsMultilocation 
+:::
+
+
+# Part 2: Representation of exposure-response functions
+
+## Definition of exposure-response functions
+
+Relates a health outcome to the level of exposure to an environmental stressor
+
+\
+
+Can be expressed in terms of 
+
+- **relative risk** (count outcomes)
+- **odds ratio** (binary outcomes)
+- **hazard ratio** (time-to-event)
+
+
+
+## Sharing is caring: why release ERFs
+
+Estimated through complex epidemiological studies
+
+- Involves data gathering
+- Sometimes advanced statistical methods
+- Sensitive data that cannot be shared
+
+\
+
+ERFs represent **epidemiological summaries**
+
+- Does not include personal information
+- Allows reproducibility of HIAs
+
+
+## What to share
+
+Consists in sharing the information necessary to
+
+\
+
+::::{.columns}
+
+::: {.column width="70%"}
+
+- Translate an exposure into health outcome
+- Exposure can be presence/absence of continuous
+- Typically a relative increasing odds/risk/hazard
+
+:::
+
+::: {.column width="30%"}
+
+```{mermaid}
+%%| fig-width: 400px
+flowchart LR
+  A[Exposure] --> C((AF))
+  B[ERF] --> C
+  style B fill:#D0F3E2,stroke:#000
+```
+
+:::
+::::
+
+\
+
+Should allow the comparison of several counterfactual of exposure
+
+
+
+## Linear ERFs
+
+::::{.columns}
+::: {.column width="60%"}
+
+\
+
+- The simplest case is the one of a linear ERF
+
+- In that case a single value can be shared for each population
+
+- In a Table or Forest plot
+:::
+
+::: {.column width="40%"}
+![](images/o3forest.png){width=85% fig-align="center"}
+
+:::
+::::
+
+::: aside
+Image: Vicedo-Cabrera et al. 2020. BMJ @Vicedo-CabreraEtAl2020ShortTermAssociation
+:::
+
+
+## Non-linear ERFs
+
+::::{.columns}
+::: {.column width="50%"}
+
+\
+
+- Links health outcome to various levels of exposure
+- Provides information over the full distribution of exposure
+
+:::
+
+::: {.column width="50%"}
+![](images/temp_ERF.png){fig-align="right"}
+
+:::
+::::
+
+
+## Non-linear ERFs on a grid
+
+Information can be provided by sharing risk for
+
+1. Representative values of exposure
+    - For instance a few percentiles, curve minimum, ...
+    
+2. A dense grid of exposure
+
+\
+
+Exposure data will rarely fall exactly on grid points
+
+- May necessitate interpolation
+
+
+
+## Basis function representation
+
+Non-linear functions can be represented by **basis functions**
+
+$$f(x) = \sum_k^K \beta_k B_k(x)$$
+
+- Functions $B_j(x)$ are determined *a priori*
+- This means that $f(x)$ is entirely encoded through $K$ coefficients $\beta_k$
+
+::: aside
+Many compression algorithms use this principle
+:::
+
+
+## B-Spline example
+
+::::{.columns}
+
+:::{.column width="65%"}
+
+\
+
+- Local polynomials: the spline fit follows coefficients relative value
+
+\
+
+- Example with typical B-Spline with knots at percentiles 10, 75, 90
+
+:::
+
+:::{.column width="35%"}
+
+![](images/splines.png){.absolute height=800 top=100 left=1100}
+
+:::
+
+::::
+
+
+## Other bases
+
+The same idea applies with other basis functions
+
+![](images/bases.png){fig-align="center"}
+
+
+## Distributed-lag nonlinear models
+
+::::{.columns}
+
+:::{.column width="40%"}
+
+\
+
+- Same idea but over two dimensions
+
+\
+
+- In practice, we often reduce it to a single dimension
+
+:::
+
+:::{.column width="60%"}
+
+![](images/reducingDLNM.png){fig-align="center"}
+:::
+
+::::
+
+::: aside
+Image from Gasparrini & Armstrong 2013 @GasparriniArmstrong2013ReducingMetaanalysingEstimates
+:::
+
+
+## Storing ERFs
+
+Basis function representation allows storing ERFs efficiently
+
+\
+
+![](images/zenodo_splinespec.png){fig-align="center"}
+
+![](images/zenodo_coefs.png){fig-align="center"}
+
+
+## Variance-covariance matrices
+
+Confidence intervals of ERFs depend exclusively on variance-covariance matrix of coefficients
+
+::::{.columns}
+
+:::{.column width="50%"}
+
+\
+
+- A variance-covariance matrix is symmetrical
+- One can only keep the lower (upper triangle)
+
+:::
+
+:::{.column width="50%"}
+
+![](images/vcov.png){fig-align="center" height=550}
+:::
+
+::::
+
+## Simulations
+
+Useful for uncertainty of aggregated health impacts
+
+\
+
+- Generate simulated coefficients and store similarly to estimated coefficients
+
+\
+
+- Provide any fitted model that can be used
+    - For instance meta-regression
+
+
+## Other useful information
+
+- Summary of observed exposure
+    - For instance distribution
+    - Can be used to calibrate counterfactual series
+    
+\
+
+- Summary of observed cases
+    - For instance number per day
+    - Can be reused for baseline outcome
+    
+
+# Part 3: A practical guide to sharing ERFs
+
+## FAIR principles
+
+1. **Findable**
+    - Easy to locate, ideally with a DOI
+2. **Accessible**
+    - Mechanisms to retrieve the data
+3. **Interoperable**
+    - Can be integrated smoothly with other datasets/software/worlflows
+4. **Reusable**
+    - Clearly described and with appropriate licenses
+    
+::: aside
+See Wilkinson et al. (2016)[@WilkinsonEtAl2016FAIRGuidingPrinciples]
+:::
+    
+## Which format should I store data in?
+
+Important aspect: **Interoperability**
+
+|   | Pros | Cons |
+|---|------|------|
+| R native formats (.RData, .RDS) | Easily store complex R objects | Specific to R: lack interoperability |
+| Text files (.txt, .csv) | Interoperable: read by any software | Not the most efficient in terms of storage space |
+| parquet files (.parquet, .feather) | Highly efficient storage and I/O | Data must be in tabular format / Necessitate additional libraries |
+
+
+## Where to store data
+
+Important aspects: **Findability** and **Accessibility**
+
+|   | Pros | Cons |
+|---|------|------|
+| [GitHub](https://github.com/) | Widely used / Easy to retrieve data | Storage space limits / No DOI |
+| [Zenodo](https://zenodo.org/) | Highy findable and accessible: DOI and extensive metadata | |
+| [Figshare](https://figshare.com/) | Highly findable: DOI and linkage to publications | Owned by Springer |
+
+::: aside
+Other services: [Dataverse](https://dataverse.org/), [Dryad](https://datadryad.org/), [Mendeley Data](https://data.mendeley.com/)
+:::
+
+
+## Uploading to Zenodo
+
+You can play with the [sandbox](https://sandbox.zenodo.org/)
+
+\
+
+![](images/ZenodoNewUpload.png){fig-align="center"}
+
+
+## Uploading to Zenodo (2)
+
+![](images/ZenodoNewUpload2.png){fig-align="center"}
+
+## Let's try it
+
+Example in `01_ERFexport.R`
+
+\
+
+We will use data from Milan to
+
+\
+
+1. Estimate age-specific ERFs of temperature-related mortality
+
+\
+
+2. Export all information necessary to perform an HIA
+
+
+# Part 4: Demonstration of HIA
+
+## Example of HIA with shared ERFs
+
+Example in `02_HIA.R`
+
+\
+
+We will use the ERF of temperature-related mortality for EU cities
+
+- Available in [Zenodo](https://doi.org/10.5281/zenodo.10288665)
+- The code also includes a section to download data
+
+## Objective
+
+I provide temperature data for
+
+- 3 Bavarian cities (Munich, Augsburg, Nuremberg)
+- Years 2022-2025
+
+\
+
+We will reuse the ERFs to assess heat-related impacts since 2022 in those cities
+
+## Links
+
+::: {layout-ncol=2}
+![[Github](https://github.com/ehm-lab/workshop-openERF)](images/githubQR.png){height=500}
+
+![[Linktree](https://linktr.ee/PierreMasselot)](images/LinkTreeQR.png){height=500}
+:::
+
+
+## References
+
+
+::: {#refs}
+:::
+
+
