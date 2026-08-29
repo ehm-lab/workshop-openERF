@@ -96,7 +96,7 @@ Increasingly used tool to understand the impact of exposure/policy/intervention
 
 \
 
-All material can be found on my github
+All material is available on github
 
 &#8594; [https://github.com/ehm-lab/workshop-openERF](https://github.com/ehm-lab/workshop-openERF)
 
@@ -151,13 +151,14 @@ flowchart LR
 
 ## Exposure-response functions
 
-Represents **relative risk (RR)** of health outcome
+Represents **risk ratio (RR)** of health outcome
 
-&#8594; That is relative increase
+- That is relative increase compared to reference
+- Typically relative risks
 
-![](images/temp_ERF.png){.absolute top=350 left=50 height=550}
+![](images/temp_ERF.png){.absolute top=400 left=50 height=500}
 
-![](images/PM_ERF.png){.absolute top=350 left=800 height=500}
+![](images/PM_ERF.png){.absolute top=400 left=800 height=450}
 
 
 ## Attributable Fractions
@@ -259,21 +260,7 @@ More on that in our methodological paper @MasselotGasparrini2025ModellingExtensi
 
 # Part 2: Representation of exposure-response functions
 
-## Definition of exposure-response functions
-
-Relates a health outcome to the level of exposure to an environmental stressor
-
-\
-
-Can be expressed in terms of 
-
-- **relative risk** (count outcomes)
-- **odds ratio** (binary outcomes)
-- **hazard ratio** (time-to-event)
-
-
-
-## Sharing is caring: why release ERFs
+## Why release ERFs
 
 Estimated through complex epidemiological studies
 
@@ -300,7 +287,7 @@ Consists in sharing the information necessary to
 ::: {.column width="70%"}
 
 - Translate an exposure into health outcome
-- Exposure can be presence/absence of continuous
+- Exposure can be presence/absence or continuous
 - Typically a relative increasing odds/risk/hazard
 
 :::
